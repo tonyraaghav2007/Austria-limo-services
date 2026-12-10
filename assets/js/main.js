@@ -198,6 +198,7 @@
     tbody.innerHTML = DATA.routes
       .map((route) => {
         const suffix = route.unit === "hourly" ? "/hr" : "";
+        const formatRateCell = (val) => (val ? formatEuro(val) + suffix : "On Request");
         if (filter === "all") {
           const eVal = route.prices["e-class"];
           const vVal = route.prices["v-class"];
@@ -209,9 +210,9 @@
                 <span>${route.pickupDefault} → ${route.dropoffDefault}</span>
               </td>
               <td>${route.distance}<br><span style="font-size:12px;color:var(--text-muted)">${route.duration}</span></td>
-              <td class="price-cell">${eVal ? formatEuro(eVal) + suffix : "On Request"}${eVal && state.region === "IN" ? `<small>${formatInrHint(eVal)}</small>` : ""}</td>
-              <td class="price-cell">${vVal ? formatEuro(vVal) + suffix : "On Request"}${vVal && state.region === "IN" ? `<small>${formatInrHint(vVal)}</small>` : ""}</td>
-              <td class="price-cell">${sVal ? formatEuro(sVal) + suffix : "On Request"}${sVal && state.region === "IN" ? `<small>${formatInrHint(sVal)}</small>` : ""}</td>
+              <td class="price-cell">${formatRateCell(eVal)}</td>
+              <td class="price-cell">${formatRateCell(vVal)}</td>
+              <td class="price-cell">${formatRateCell(sVal)}</td>
               <td style="text-align:right;">
                 <button type="button" class="btn-row-book" data-book-route="${route.id}">Book Route →</button>
               </td>
@@ -226,7 +227,7 @@
                 <span>${route.pickupDefault} → ${route.dropoffDefault}</span>
               </td>
               <td>${route.distance}<br><span style="font-size:12px;color:var(--text-muted)">${route.duration}</span></td>
-              <td class="price-cell">${val ? formatEuro(val) + suffix : "On Request"}${val && state.region === "IN" ? `<small>${formatInrHint(val)}</small>` : ""}</td>
+              <td class="price-cell">${formatRateCell(val)}</td>
               <td style="text-align:right;">
                 <button type="button" class="btn-row-book" data-book-route="${route.id}" data-book-vehicle="${filter}">Select ${DATA.vehicles[filter].name.replace("Mercedes-Benz ", "")} →</button>
               </td>
