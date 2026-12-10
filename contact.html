@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book &amp; Contact | Austria Limo Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header solid">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">
+        <svg class="brand-mountain-svg" viewBox="0 0 64 34" fill="none"><path d="M3 29L18 11L27 22L38 6L52 25L56 20L62 29" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="brand-text"><span class="brand-title">AUSTRIA</span><span class="brand-sub">LIMO SERVICE</span></div>
+      </a>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+          <li class="nav-item has-dropdown">
+            <a href="services.html" class="nav-link">Our Services <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></a>
+            <div class="nav-dropdown">
+              <a href="services.html#airport">Vienna Airport (VIE) Transfers<span>Fixed rates from €59</span></a>
+              <a href="services.html#hourly">Vienna City Chauffeur<span>Hourly disposal from €52/hr</span></a>
+              <a href="services.html#intercity">Austria &amp; Cross-Border<span>Salzburg, Hallstatt, Prague &amp; Munich</span></a>
+            </div>
+          </li>
+          <li class="nav-item"><a href="tours.html" class="nav-link">Austria Tours</a></li>
+          <li class="nav-item"><a href="fleet.html" class="nav-link">Fleet</a></li>
+          <li class="nav-item"><a href="about.html" class="nav-link">About Us</a></li>
+          <li class="nav-item"><a href="contact.html" class="nav-link active">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="#booking" class="btn-book-nav">Book Now <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="page-breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Contact &amp; Reservation</span></div>
+      <h1>Book Your Ride &amp; <em>24/7 Dispatch</em></h1>
+      <p>Choose your route and Mercedes-Benz class below to view your exact fixed Euro rate and lock in your reservation immediately.</p>
+    </div>
+  </section>
+
+  <section class="section" id="booking">
+    <div class="container">
+      <div class="booking-layout">
+        <form class="booking-form-card" id="bookingForm">
+          <div class="form-group">
+            <label class="form-label" for="bookRoute">1. Select Transfer Route or Tour (Official Tariff)</label>
+            <select id="bookRoute" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">2. Choose Your Mercedes-Benz Vehicle (Live Price Shown)</span>
+            <div class="vehicle-radio-grid">
+              <label class="vehicle-radio-card">
+                <input type="radio" name="vehicle" value="e-class" />
+                <span class="vrc-name">Mercedes E-Class</span>
+                <span class="vrc-cap">1–3 Pax · 3 Bags</span>
+                <span class="vrc-price" data-vrc-price="e-class">€64</span>
+              </label>
+              <label class="vehicle-radio-card selected">
+                <input type="radio" name="vehicle" value="v-class" checked />
+                <span class="vrc-name">Mercedes V-Class</span>
+                <span class="vrc-cap">1–6 Pax · 6 Bags</span>
+                <span class="vrc-price" data-vrc-price="v-class">€79</span>
+              </label>
+              <label class="vehicle-radio-card">
+                <input type="radio" name="vehicle" value="s-class" />
+                <span class="vrc-name">Mercedes S-Class</span>
+                <span class="vrc-cap">1–3 Pax · VIP Class</span>
+                <span class="vrc-price" data-vrc-price="s-class">€95</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="bookPickup">Pickup Address / Airport</label>
+              <input id="bookPickup" type="text" class="form-control" placeholder="e.g. Vienna Airport (VIE)" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bookDropoff">Drop-off Hotel / Destination</label>
+              <input id="bookDropoff" type="text" class="form-control" placeholder="e.g. Vienna City Hotel" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="bookDate">Travel Date</label>
+              <input id="bookDate" type="date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bookTime">Pickup Time</label>
+              <input id="bookTime" type="time" class="form-control" value="10:30" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="bookPassengers">Passengers</label>
+              <select id="bookPassengers" class="form-control">
+                <option value="1">1 Passenger</option>
+                <option value="2" selected>2 Passengers</option>
+                <option value="3">3 Passengers</option>
+                <option value="4">4 Passengers</option>
+                <option value="5">5 Passengers</option>
+                <option value="6">6 Passengers</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bookFlight">Flight Number (Optional)</label>
+              <input id="bookFlight" type="text" class="form-control" placeholder="e.g. OS 34 / AI 153" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:18px;">
+            <div class="form-group" id="hoursFieldWrap" style="display:none;">
+              <label class="form-label" for="bookHours">City Tour Duration (Hours)</label>
+              <select id="bookHours" class="form-control">
+                <option value="2">2 Hours</option>
+                <option value="3" selected>3 Hours (Recommended)</option>
+                <option value="4">4 Hours</option>
+                <option value="5">5 Hours</option>
+                <option value="6">6 Hours</option>
+                <option value="8">8 Hours</option>
+              </select>
+            </div>
+            <div class="form-group" id="roundTripWrap">
+              <label class="form-label" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 15px;border-radius:11px;background:rgba(255,255,255,0.045);border:1px solid var(--border-subtle);">
+                <input type="checkbox" id="bookRoundTrip" style="width:17px;height:17px;accent-color:var(--crimson-500);" />
+                <span>Add Return Transfer (Auto-calculates return fare)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:18px;">
+            <div class="form-group">
+              <label class="form-label" for="bookName">Full Name</label>
+              <input id="bookName" type="text" class="form-control" placeholder="Your full name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bookPhone">WhatsApp / Mobile</label>
+              <input id="bookPhone" type="tel" class="form-control" placeholder="+91 / +43 ..." required />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:18px;">
+            <div class="form-group">
+              <label class="form-label" for="bookEmail">Email Address</label>
+              <input id="bookEmail" type="email" class="form-control" placeholder="name@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bookNotes">Chauffeur / Child Seat Notes</label>
+              <input id="bookNotes" type="text" class="form-control" placeholder="e.g. 1 child seat, Hindi-speaking driver" />
+            </div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <button type="submit" class="btn-hero-primary" style="width:100%;justify-content:center;">Confirm Reservation &amp; Lock Fixed Fare →</button>
+          </div>
+          <div class="booking-confirmation" id="bookingConfirmation" aria-live="polite"></div>
+        </form>
+
+        <aside class="booking-summary-card">
+          <div class="summary-header">
+            <h3>Fare Summary</h3>
+            <span class="summary-badge">FIXED RATE</span>
+          </div>
+          <div class="summary-rows">
+            <div class="summary-row"><span>Selected Route</span><strong id="summaryRoute">VIE Airport → Vienna Hotel</strong></div>
+            <div class="summary-row"><span>Vehicle Class</span><strong id="summaryVehicle">Mercedes-Benz V-Class</strong></div>
+            <div class="summary-row"><span>Distance / Duration</span><strong id="summaryDuration">20 km (~30 min)</strong></div>
+            <div id="summaryLineItems"></div>
+          </div>
+          <div class="summary-total-box">
+            <div class="summary-total-line">
+              <span class="summary-total-label">Total Fixed Fare</span>
+              <span class="summary-total-amount" id="summaryTotalEuro">€79</span>
+            </div>
+            <div class="summary-inr-hint" id="summaryInrHint"></div>
+          </div>
+          <ul class="summary-inclusions">
+            <li>Austrian highway tolls, Vignette &amp; VAT included</li>
+            <li>60 min free airport waiting + live flight tracking</li>
+            <li>24/7 Vienna Dispatch: +43 660 123 4567</li>
+            <li>Email: bookings@austrialimoservice.at</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>© 2026 Austria Limo Service · Kärntner Ring, 1010 Wien, Austria</span>
+        <div style="display:flex;gap:18px;">
+          <a href="index.html">Home</a>
+          <a href="services.html">Our Services</a>
+          <a href="tours.html">Austria Tours</a>
+          <a href="fleet.html">Fleet</a>
+          <a href="about.html">About Us</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/pricing-data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
