@@ -19,12 +19,6 @@
     return "€" + Number(amount).toLocaleString("en-US");
   }
 
-  function formatInrHint(euroAmount) {
-    if (!euroAmount || state.region !== "IN") return "";
-    const inr = Math.round(euroAmount * DATA.eurToInrApprox);
-    return `≈ ₹${inr.toLocaleString("en-IN")} INR`;
-  }
-
   function getRouteById(id) {
     return DATA.routes.find((r) => r.id === id) || DATA.routes[0];
   }
@@ -372,8 +366,7 @@
       sumTotal.textContent = breakdown.isOnRequest ? "On Request" : formatEuro(breakdown.totalEuro);
     }
     if (sumInr) {
-      const hint = !breakdown.isOnRequest ? formatInrHint(breakdown.totalEuro) : "";
-      sumInr.textContent = hint ? `${hint} (indicative)` : "All Austrian tolls & VAT included";
+      sumInr.textContent = "All Austrian tolls & VAT included";
     }
   }
 
