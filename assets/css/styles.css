@@ -404,6 +404,8 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+  container-type: size;
 }
 
 .hero-bg-image {
@@ -417,6 +419,7 @@ textarea {
 .hero-bg-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
     radial-gradient(ellipse 68% 72% at 14% 48%, rgba(124, 16, 26, 0.62) 0%, rgba(56, 8, 13, 0.42) 44%, transparent 78%),
     linear-gradient(90deg, rgba(14, 5, 7, 0.94) 0%, rgba(22, 6, 9, 0.78) 38%, rgba(12, 6, 8, 0.25) 68%, rgba(9, 5, 6, 0.42) 100%),
@@ -430,10 +433,41 @@ textarea {
   bottom: 80px;
   width: 520px;
   height: 220px;
+  z-index: 1;
   background: linear-gradient(115deg, rgba(196, 30, 40, 0.32), rgba(145, 18, 28, 0));
   transform: rotate(-14deg);
   filter: blur(42px);
   pointer-events: none;
+}
+
+.hero-van-stage {
+  position: absolute;
+  top: 50%;
+  left: 68%;
+  transform: translate(-68%, -50%);
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-van-shadow {
+  position: absolute;
+  left: 50%;
+  top: 67%;
+  width: 44%;
+  height: 16%;
+  background: radial-gradient(ellipse at center, rgba(5, 3, 4, 0.96) 46%, rgba(5, 3, 4, 0.72) 68%, transparent 86%);
+}
+
+.hero-foreground-van {
+  position: absolute;
+  left: 49.6%;
+  top: 34.8%;
+  width: 47.2%;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.75));
 }
 
 .hero-container {
@@ -1889,6 +1923,10 @@ textarea {
 }
 
 @media (max-width: 900px) {
+  .hero-van-stage {
+    display: none;
+  }
+
   .nav-inner {
     display: flex;
     justify-content: space-between;
