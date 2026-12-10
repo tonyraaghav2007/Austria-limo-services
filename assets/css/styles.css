@@ -137,10 +137,19 @@ textarea {
   flex-shrink: 0;
 }
 
+.brand-flag-svg {
+  width: 36px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
 .brand-mountain-svg {
   width: 48px;
   height: 26px;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
 .brand-text {
@@ -1923,6 +1932,24 @@ textarea {
 }
 
 @media (max-width: 640px) {
+  .brand-logo {
+    gap: 8px;
+  }
+
+  .brand-flag-svg {
+    width: 28px;
+    height: 19px;
+  }
+
+  .brand-mountain-svg {
+    width: 36px;
+    height: 20px;
+  }
+
+  .brand-title {
+    font-size: 16px;
+  }
+
   .hero-feature-grid {
     grid-template-columns: repeat(2, 1fr);
   }
