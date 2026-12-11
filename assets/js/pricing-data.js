@@ -1,12 +1,9 @@
 /**
- * Austria Limo Service - Official Rate Card & Fleet Data
- * Matches exact tariff schedule for Mercedes-Benz E-Class, V-Class, and S-Class.
+ * Austria Limo Service - Official Tour & Route Rate Card
+ * Pricing is strictly route/tour-based and identical across Mercedes E-Class, V-Class, and S-Class.
  */
 
 window.ALS_DATA = {
-  // Approximate display rate for optional INR reference badge when IN mode is active
-  eurToInrApprox: 92,
-
   vehicles: {
     "e-class": {
       id: "e-class",
@@ -38,18 +35,18 @@ window.ALS_DATA = {
       maxPassengers: 6,
       luggage: "6 Large Suitcases + Carry-ons",
       image: "assets/images/fleet-vclass.jpg",
-      tagline: "Spacious conference-seating cabin ideal for families, Indian travel groups & ski luggage.",
+      tagline: "Spacious conference-seating cabin ideal for families, groups & winter ski luggage.",
       features: [
         "Face-to-face or forward captain leather seats",
         "Extra-deep luggage bay for family & multi-city trips",
         "Dual-zone rear climate, USB-C & high-speed Wi-Fi",
-        "60 min free airport waiting & English/Hindi support"
+        "60 min free airport waiting & concierge support"
       ],
       highlights: {
-        airportArrival: 79,
-        airportDeparture: 69,
-        hourlyCity: 59,
-        wachauTour: 499
+        airportArrival: 64,
+        airportDeparture: 59,
+        hourlyCity: 52,
+        wachauTour: 449
       }
     },
     "s-class": {
@@ -68,10 +65,10 @@ window.ALS_DATA = {
         "Priority concierge coordination & bespoke refreshments"
       ],
       highlights: {
-        airportArrival: 95,
-        airportDeparture: 89,
-        hourlyCity: 99,
-        wachauTour: null
+        airportArrival: 64,
+        airportDeparture: 59,
+        hourlyCity: 52,
+        wachauTour: 449
       }
     }
   },
@@ -87,7 +84,8 @@ window.ALS_DATA = {
       distance: "20 km",
       duration: "~30 min",
       unit: "fixed",
-      prices: { "e-class": 64, "v-class": 79, "s-class": 95 }
+      price: 64,
+      prices: { "e-class": 64, "v-class": 64, "s-class": 64 }
     },
     {
       id: "hotel-to-vie",
@@ -99,7 +97,8 @@ window.ALS_DATA = {
       distance: "20 km",
       duration: "~30 min",
       unit: "fixed",
-      prices: { "e-class": 59, "v-class": 69, "s-class": 89 }
+      price: 59,
+      prices: { "e-class": 59, "v-class": 59, "s-class": 59 }
     },
     {
       id: "vienna-city-tour",
@@ -111,7 +110,8 @@ window.ALS_DATA = {
       distance: "Citywide",
       duration: "Per Hour (Min. 2 hrs recommended)",
       unit: "hourly",
-      prices: { "e-class": 52, "v-class": 59, "s-class": 99 }
+      price: 52,
+      prices: { "e-class": 52, "v-class": 52, "s-class": 52 }
     },
     {
       id: "wachau-valley-tour",
@@ -123,7 +123,8 @@ window.ALS_DATA = {
       distance: "Day Excursion",
       duration: "7 Hours",
       unit: "fixed",
-      prices: { "e-class": 449, "v-class": 499, "s-class": null }
+      price: 449,
+      prices: { "e-class": 449, "v-class": 449, "s-class": 449 }
     },
     {
       id: "vienna-bratislava",
@@ -135,7 +136,8 @@ window.ALS_DATA = {
       distance: "82 km",
       duration: "~1 hr 10 min",
       unit: "fixed",
-      prices: { "e-class": 159, "v-class": 179, "s-class": 249 }
+      price: 159,
+      prices: { "e-class": 159, "v-class": 159, "s-class": 159 }
     },
     {
       id: "vienna-budapest",
@@ -147,7 +149,8 @@ window.ALS_DATA = {
       distance: "240 km",
       duration: "~2 hrs 40 min",
       unit: "fixed",
-      prices: { "e-class": 549, "v-class": 599, "s-class": 749 }
+      price: 549,
+      prices: { "e-class": 549, "v-class": 549, "s-class": 549 }
     },
     {
       id: "vienna-salzburg",
@@ -159,7 +162,8 @@ window.ALS_DATA = {
       distance: "300 km",
       duration: "~3 hrs 15 min",
       unit: "fixed",
-      prices: { "e-class": 599, "v-class": 649, "s-class": 899 }
+      price: 599,
+      prices: { "e-class": 599, "v-class": 599, "s-class": 599 }
     },
     {
       id: "vienna-hallstatt",
@@ -171,7 +175,8 @@ window.ALS_DATA = {
       distance: "310 km",
       duration: "~3 hrs 30 min",
       unit: "fixed",
-      prices: { "e-class": 599, "v-class": 649, "s-class": 899 }
+      price: 599,
+      prices: { "e-class": 599, "v-class": 599, "s-class": 599 }
     },
     {
       id: "vienna-prague",
@@ -183,7 +188,8 @@ window.ALS_DATA = {
       distance: "340 km",
       duration: "~3 hrs 45 min",
       unit: "fixed",
-      prices: { "e-class": 599, "v-class": 799, "s-class": 999 }
+      price: 599,
+      prices: { "e-class": 599, "v-class": 599, "s-class": 599 }
     },
     {
       id: "vienna-munich",
@@ -195,7 +201,8 @@ window.ALS_DATA = {
       distance: "430 km",
       duration: "~4 hrs 20 min",
       unit: "fixed",
-      prices: { "e-class": 799, "v-class": 799, "s-class": 1049 }
+      price: 799,
+      prices: { "e-class": 799, "v-class": 799, "s-class": 799 }
     },
     {
       id: "vienna-innsbruck",
@@ -207,7 +214,8 @@ window.ALS_DATA = {
       distance: "500 km",
       duration: "~5 hrs",
       unit: "fixed",
-      prices: { "e-class": 849, "v-class": 999, "s-class": 1149 }
+      price: 849,
+      prices: { "e-class": 849, "v-class": 849, "s-class": 849 }
     }
   ]
 };

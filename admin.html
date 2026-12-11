@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal | Austria Limo Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header solid" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo" aria-label="Austria Limo Service Home">
+        <svg class="brand-flag-svg" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+          <rect width="36" height="8" fill="#ED2939" />
+          <rect y="8" width="36" height="8" fill="#FFFFFF" />
+          <rect y="16" width="36" height="8" fill="#ED2939" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">AUSTRIA</span>
+          <span class="brand-sub">LIMO SERVICE</span>
+        </div>
+        <svg class="brand-mountain-svg" viewBox="0 0 64 34" fill="none">
+          <path d="M3 29L18 11L27 22L38 6L52 25L56 20L62 29" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+          <li class="nav-item"><a href="services.html" class="nav-link">Our Services</a></li>
+          <li class="nav-item"><a href="tours.html" class="nav-link">Austria Tours</a></li>
+          <li class="nav-item"><a href="fleet.html" class="nav-link">Fleet</a></li>
+          <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="index.html#booking" class="btn-book-nav">
+          Public Site
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M7 7h10v10" /></svg>
+        </a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <!-- Login Gate -->
+      <section id="adminLoginSection" class="admin-login-wrap" aria-label="Admin Sign In">
+        <div class="admin-login-header">
+          <p class="section-eyebrow" style="margin-bottom:8px;">DISPATCH CONSOLE</p>
+          <h1>Admin Portal</h1>
+          <p>Sign in with your Admin ID and password to review tour &amp; transfer requests.</p>
+        </div>
+
+        <div id="adminLoginError" class="admin-error" role="alert">Invalid Admin ID or password. Please try again.</div>
+
+        <form id="adminLoginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="adminIdInput">Admin ID</label>
+            <input id="adminIdInput" type="text" class="form-control" placeholder="Enter Admin ID" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="adminPassInput">Password</label>
+            <div style="position:relative;">
+              <input id="adminPassInput" type="password" class="form-control" placeholder="Enter password" style="padding-right:68px;" required />
+              <button type="button" id="togglePassBtn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-hero-primary" style="width:100%;justify-content:center;margin-top:8px;">
+            Unlock Dispatch Console →
+          </button>
+        </form>
+      </section>
+
+      <!-- Authenticated Dashboard -->
+      <section id="adminDashboardSection" style="display:none;" aria-label="Tour Requests Dashboard">
+        <div class="admin-topbar">
+          <div>
+            <p class="section-eyebrow" style="margin-bottom:6px;">LIVE DISPATCH REQUESTS</p>
+            <h1>Tour &amp; Transfer <em>Requests</em></h1>
+          </div>
+          <div class="admin-topbar-actions">
+            <button type="button" id="refreshRequestsBtn" class="btn-outline" style="padding:9px 16px;font-size:13px;">Refresh</button>
+            <button type="button" id="exportCsvBtn" class="btn-outline" style="padding:9px 16px;font-size:13px;">Export CSV</button>
+            <button type="button" id="clearAllRequestsBtn" class="admin-btn-danger">Clear All</button>
+            <button type="button" id="adminLogoutBtn" class="btn-card-primary" style="padding:9px 18px;font-size:13px;width:auto;">Log Out</button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-label">Total Requests</div>
+            <div class="admin-kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-label">Pending Review</div>
+            <div class="admin-kpi-value" id="kpiPending" style="color:var(--gold-400);">0</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-label">Confirmed Rides</div>
+            <div class="admin-kpi-value" id="kpiConfirmed" style="color:#7ee2b0;">0</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-label">Quoted Value</div>
+            <div class="admin-kpi-value" id="kpiRevenue">€0</div>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="rate-tabs" id="adminStatusTabs">
+            <button type="button" class="rate-tab active" data-status="all">All</button>
+            <button type="button" class="rate-tab" data-status="Pending">Pending</button>
+            <button type="button" class="rate-tab" data-status="Confirmed">Confirmed</button>
+            <button type="button" class="rate-tab" data-status="Completed">Completed</button>
+            <button type="button" class="rate-tab" data-status="Cancelled">Cancelled</button>
+          </div>
+
+          <input id="adminSearchInput" type="search" class="form-control admin-search-input" placeholder="Search by guest, ref code, route, phone..." />
+        </div>
+
+        <div id="adminRequestsList" class="admin-requests-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/pricing-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,13 +1,12 @@
 /**
- * Austria Limo Service - Interactive Navigation, Rate Card & Live Booking Calculator
+ * Austria Limo Service - Interactive Navigation, Winter Snowfall, Rate Card & Live Booking Calculator
  */
 (function () {
   const DATA = window.ALS_DATA;
-  if (!DATA) return;
+  const STORAGE_KEY = "als_tour_requests";
 
   const state = {
-    region: "IN", // 'IN' | 'AT' | 'EU'
-    rateFilter: "all", // 'all' | 'e-class' | 'v-class' | 's-class'
+    rateFilter: "all", // 'all' | 'airport' | 'tour' | 'intercity'
     selectedRouteId: "vie-to-hotel",
     selectedVehicleId: "v-class",
     hours: 3,
@@ -20,21 +19,49 @@
   }
 
   function getRouteById(id) {
+    if (!DATA || !DATA.routes) return null;
     return DATA.routes.find((r) => r.id === id) || DATA.routes[0];
   }
 
+  function getRoutePrice(route) {
+    if (!route) return null;
+    if (typeof route.price === "number") return route.price;
+    if (route.prices) {
+      return route.prices["e-class"] ?? route.prices["v-class"] ?? route.prices["s-class"] ?? null;
+    }
+    return null;
+  }
+
+  function saveTourRequest(record) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      list.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {
+      // Ignore storage quota / private mode failures
+    }
+
+    if (typeof fetch === "function") {
+      fetch("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      }).catch(() => {});
+    }
+  }
+
   /* --------------------------------------------------------------------------
-     Header Scroll, Mobile Menu & Region Selector
+     Header Scroll & Mobile Menu
      -------------------------------------------------------------------------- */
   function initHeader() {
-    const header = document.querySelector(".site-header");
-    if (header && !header.classList.contains("solid")) {
+    const header = document.getElementById("siteHeader");
+    if (header) {
       const onScroll = () => {
-        if (window.scrollY > 36) header.classList.add("scrolled");
-        else header.classList.remove("scrolled");
+        header.classList.toggle("scrolled", window.scrollY > 36);
       };
-      window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
     }
 
     const mobileBtn = document.getElementById("mobileMenuBtn");
@@ -44,40 +71,118 @@
         navLinks.classList.toggle("open");
       });
     }
+  }
 
-    // Region switcher
-    const regionSelector = document.getElementById("regionSelector");
-    const regionPill = document.getElementById("regionPill");
-    const regionCodeEl = document.getElementById("regionCode");
-    const regionFlagEl = document.getElementById("regionFlag");
-
-    const flags = {
-      IN: `<svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="8" fill="#FF9933"/><rect y="8" width="24" height="8" fill="#FFFFFF"/><rect y="16" width="24" height="8" fill="#138808"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="#000080" stroke-width="1.2"/></svg>`,
-      AT: `<svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="8" fill="#ED2939"/><rect y="8" width="24" height="8" fill="#FFFFFF"/><rect y="16" width="24" height="8" fill="#ED2939"/></svg>`,
-      EU: `<svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="24" fill="#003399"/><circle cx="12" cy="12" r="6" fill="none" stroke="#FFCC00" stroke-width="2" stroke-dasharray="1.5 2.5"/></svg>`
-    };
-
-    if (regionSelector && regionPill) {
-      regionPill.addEventListener("click", (e) => {
-        e.stopPropagation();
-        regionSelector.classList.toggle("open");
-      });
-
-      document.addEventListener("click", () => regionSelector.classList.remove("open"));
-
-      regionSelector.querySelectorAll(".region-option").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.region = btn.dataset.region;
-          if (regionCodeEl) regionCodeEl.textContent = state.region;
-          if (regionFlagEl && flags[state.region]) regionFlagEl.innerHTML = flags[state.region];
-          regionSelector.querySelectorAll(".region-option").forEach((o) => o.classList.remove("active"));
-          btn.classList.add("active");
-          regionSelector.classList.remove("open");
-          updateBookingSummary();
-          renderRateTable();
-        });
-      });
+  /* --------------------------------------------------------------------------
+     Winter Theme: Serene Live Snowfall Canvas
+     -------------------------------------------------------------------------- */
+  function initWinterSnow() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
     }
+    if (document.getElementById("winterSnowCanvas")) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "winterSnowCanvas";
+    canvas.className = "winter-snow-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let windTarget = 0;
+    let windCurrent = 0;
+    let rafId = 0;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        const norm = (e.clientX / Math.max(width, 1) - 0.5) * 0.55;
+        windTarget = norm;
+      },
+      { passive: true }
+    );
+
+    const flakeCount = width < 768 ? 30 : 58;
+    const flakes = Array.from({ length: flakeCount }, (_, idx) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1.3 + Math.random() * 2.8,
+      speedY: 0.45 + Math.random() * 1.05,
+      swayAmp: 0.25 + Math.random() * 0.55,
+      swayFreq: 0.008 + Math.random() * 0.014,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.24 + Math.random() * 0.52,
+      isCrystal: idx % 7 === 0
+    }));
+
+    function drawCrystal(x, y, r, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = `rgba(225, 240, 255, ${alpha})`;
+      ctx.lineWidth = 0.85;
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.45, 0);
+        ctx.lineTo(r * 1.45, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function step() {
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, width, height);
+        windCurrent += (windTarget - windCurrent) * 0.03;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.swayFreq;
+          f.y += f.speedY;
+          f.x += Math.sin(f.phase) * f.swayAmp + windCurrent;
+
+          if (f.y > height + 10) {
+            f.y = -10;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 10) f.x = -10;
+          if (f.x < -10) f.x = width + 10;
+
+          if (f.isCrystal) {
+            drawCrystal(f.x, f.y, f.r, f.alpha);
+          } else {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(235, 244, 255, ${f.alpha})`;
+            ctx.fill();
+          }
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    rafId = window.requestAnimationFrame(step);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -112,7 +217,6 @@
         const pax = paxEl ? parseInt(paxEl.value, 10) || 2 : 2;
         const travelDate = dateEl ? dateEl.value : "";
 
-        // Match route intelligently
         let matchedRouteId = "vie-to-hotel";
         if (dropoffText.includes("airport") || dropoffText.includes("vie")) {
           matchedRouteId = "hotel-to-vie";
@@ -136,7 +240,6 @@
           matchedRouteId = "vienna-innsbruck";
         }
 
-        // Auto-select V-Class if 4-6 passengers
         const preferredVehicle = pax >= 4 ? "v-class" : state.selectedVehicleId;
 
         const bookingSection = document.getElementById("booking");
@@ -162,79 +265,49 @@
   }
 
   /* --------------------------------------------------------------------------
-     Official Rate Card Table
+     Official Tour & Route Rate Card Table (Uniform Vehicle Pricing)
      -------------------------------------------------------------------------- */
   function renderRateTable() {
+    if (!DATA || !DATA.routes) return;
     const tbody = document.getElementById("rateTableBody");
     const theadRow = document.getElementById("rateTableHead");
     if (!tbody || !theadRow) return;
 
     const filter = state.rateFilter;
-    if (filter === "all") {
-      theadRow.innerHTML = `
-        <th>Route / Service</th>
-        <th>Distance / Duration</th>
-        <th>E-Class <small style="display:block;font-weight:400;opacity:.7;text-transform:none;">1–3 Pax</small></th>
-        <th>V-Class <small style="display:block;font-weight:400;opacity:.7;text-transform:none;">1–6 Pax</small></th>
-        <th>S-Class <small style="display:block;font-weight:400;opacity:.7;text-transform:none;">1–3 Pax VIP</small></th>
-        <th></th>
-      `;
-    } else {
-      const v = DATA.vehicles[filter];
-      theadRow.innerHTML = `
-        <th>Route / Service</th>
-        <th>Distance / Duration</th>
-        <th>${v.name} Rate</th>
-        <th></th>
-      `;
-    }
+    theadRow.innerHTML = `
+      <th>Tour / Route Service</th>
+      <th>Distance / Duration</th>
+      <th>Fixed Tour Rate <small style="display:block;font-weight:400;opacity:.72;text-transform:none;">E-Class · V-Class · S-Class (Same Price)</small></th>
+      <th></th>
+    `;
 
-    tbody.innerHTML = DATA.routes
+    const visibleRoutes =
+      filter === "all" ? DATA.routes : DATA.routes.filter((route) => route.category === filter);
+
+    tbody.innerHTML = visibleRoutes
       .map((route) => {
         const suffix = route.unit === "hourly" ? "/hr" : "";
-        const formatRateCell = (val) => (val ? formatEuro(val) + suffix : "On Request");
-        if (filter === "all") {
-          const eVal = route.prices["e-class"];
-          const vVal = route.prices["v-class"];
-          const sVal = route.prices["s-class"];
-          return `
-            <tr>
-              <td class="route-name-cell">
-                <strong>${route.label}</strong>
-                <span>${route.pickupDefault} → ${route.dropoffDefault}</span>
-              </td>
-              <td>${route.distance}<br><span style="font-size:12px;color:var(--text-muted)">${route.duration}</span></td>
-              <td class="price-cell">${formatRateCell(eVal)}</td>
-              <td class="price-cell">${formatRateCell(vVal)}</td>
-              <td class="price-cell">${formatRateCell(sVal)}</td>
-              <td style="text-align:right;">
-                <button type="button" class="btn-row-book" data-book-route="${route.id}">Book Route →</button>
-              </td>
-            </tr>
-          `;
-        } else {
-          const val = route.prices[filter];
-          return `
-            <tr>
-              <td class="route-name-cell">
-                <strong>${route.label}</strong>
-                <span>${route.pickupDefault} → ${route.dropoffDefault}</span>
-              </td>
-              <td>${route.distance}<br><span style="font-size:12px;color:var(--text-muted)">${route.duration}</span></td>
-              <td class="price-cell">${formatRateCell(val)}</td>
-              <td style="text-align:right;">
-                <button type="button" class="btn-row-book" data-book-route="${route.id}" data-book-vehicle="${filter}">Select ${DATA.vehicles[filter].name.replace("Mercedes-Benz ", "")} →</button>
-              </td>
-            </tr>
-          `;
-        }
+        const price = getRoutePrice(route);
+        return `
+          <tr>
+            <td class="route-name-cell">
+              <strong>${route.label}</strong>
+              <span>${route.pickupDefault} → ${route.dropoffDefault}</span>
+            </td>
+            <td>${route.distance}<br><span style="font-size:12px;color:var(--text-muted)">${route.duration}</span></td>
+            <td class="price-cell">${price ? formatEuro(price) + suffix : "On Request"}</td>
+            <td style="text-align:right;">
+              <button type="button" class="btn-row-book" data-book-route="${route.id}">Book Route →</button>
+            </td>
+          </tr>
+        `;
       })
       .join("");
 
     tbody.querySelectorAll("[data-book-route]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const routeId = btn.dataset.bookRoute;
-        const vehicleId = btn.dataset.bookVehicle || state.selectedVehicleId;
+        const vehicleId = state.selectedVehicleId;
         const bookingSection = document.getElementById("booking");
         if (bookingSection) {
           applySelectionToForm(routeId, vehicleId);
@@ -261,12 +334,12 @@
   }
 
   /* --------------------------------------------------------------------------
-     Booking Form + Live Pricing Calculator
+     Booking Form + Live Pricing Calculator (Tour-Based Pricing)
      -------------------------------------------------------------------------- */
   function calculatePriceBreakdown() {
     const route = getRouteById(state.selectedRouteId);
     const vehicleId = state.selectedVehicleId;
-    const baseRate = route.prices[vehicleId];
+    const baseRate = getRoutePrice(route);
 
     if (baseRate === null || baseRate === undefined) {
       return {
@@ -297,9 +370,9 @@
     if (state.isRoundTrip) {
       let returnPrice = baseRate;
       if (route.id === "vie-to-hotel") {
-        returnPrice = getRouteById("hotel-to-vie").prices[vehicleId];
+        returnPrice = getRoutePrice(getRouteById("hotel-to-vie"));
       } else if (route.id === "hotel-to-vie") {
-        returnPrice = getRouteById("vie-to-hotel").prices[vehicleId];
+        returnPrice = getRoutePrice(getRouteById("vie-to-hotel"));
       }
       total += returnPrice;
       lineItems.push({ label: "Return Transfer", value: formatEuro(returnPrice) });
@@ -316,17 +389,17 @@
 
   function updateVehicleRadioPrices() {
     const route = getRouteById(state.selectedRouteId);
+    if (!route) return;
     const suffix = route.unit === "hourly" ? "/hr" : "";
+    const price = getRoutePrice(route);
     document.querySelectorAll("[data-vrc-price]").forEach((el) => {
-      const vid = el.dataset.vrcPrice;
-      const price = route.prices[vid];
       el.textContent = price ? `${formatEuro(price)}${suffix}` : "On Request";
     });
   }
 
   function updateBookingSummary() {
     const routeSelect = document.getElementById("bookRoute");
-    if (!routeSelect) return;
+    if (!routeSelect || !DATA) return;
 
     updateVehicleRadioPrices();
     const breakdown = calculatePriceBreakdown();
@@ -366,7 +439,7 @@
       sumTotal.textContent = breakdown.isOnRequest ? "On Request" : formatEuro(breakdown.totalEuro);
     }
     if (sumInr) {
-      sumInr.textContent = "All Austrian tolls & VAT included";
+      sumInr.textContent = "All Austrian tolls & VAT included · Same rate across all vehicles";
     }
   }
 
@@ -408,17 +481,15 @@
   function initBookingForm() {
     const form = document.getElementById("bookingForm");
     const routeSelect = document.getElementById("bookRoute");
-    if (!form || !routeSelect) return;
+    if (!form || !routeSelect || !DATA) return;
 
-    // Populate route dropdown with prices visible!
     routeSelect.innerHTML = DATA.routes
       .map((r) => {
         const suffix = r.unit === "hourly" ? "/hr" : "";
-        return `<option value="${r.id}">${r.label} — from ${formatEuro(r.prices["e-class"])}${suffix}</option>`;
+        return `<option value="${r.id}">${r.label} — ${formatEuro(getRoutePrice(r))}${suffix}</option>`;
       })
       .join("");
 
-    // Default date
     const dateEl = document.getElementById("bookDate");
     if (dateEl && !dateEl.value) {
       dateEl.value = new Date(Date.now() + 86400000).toISOString().split("T")[0];
@@ -452,7 +523,6 @@
       });
     }
 
-    // Fleet card "Select Vehicle" buttons
     document.querySelectorAll("[data-select-vehicle]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const vid = btn.dataset.selectVehicle;
@@ -466,7 +536,6 @@
       });
     });
 
-    // Check URL params for pre-selection
     const params = new URLSearchParams(window.location.search);
     const urlRoute = params.get("route");
     const urlVehicle = params.get("vehicle");
@@ -478,7 +547,6 @@
       date: urlDate
     });
 
-    // Form submit confirmation
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const breakdown = calculatePriceBreakdown();
@@ -489,11 +557,38 @@
       const time = document.getElementById("bookTime")?.value || "10:00";
       const pax = document.getElementById("bookPassengers")?.value || "2";
       const flight = (document.getElementById("bookFlight")?.value || "").trim();
+      const notes = (document.getElementById("bookNotes")?.value || "").trim();
       const pickup = (document.getElementById("bookPickup")?.value || breakdown.route.pickupDefault).trim();
       const dropoff = (document.getElementById("bookDropoff")?.value || breakdown.route.dropoffDefault).trim();
       const refCode = "ALS-" + Math.floor(100000 + Math.random() * 900000);
 
       const priceLabel = breakdown.isOnRequest ? "Custom VIP Quote" : formatEuro(breakdown.totalEuro);
+
+      saveTourRequest({
+        id: refCode,
+        createdAt: new Date().toISOString(),
+        status: "Pending",
+        routeId: breakdown.route.id,
+        routeLabel: breakdown.route.label,
+        routeShort: breakdown.route.shortLabel,
+        vehicleId: breakdown.vehicle.id,
+        vehicleName: breakdown.vehicle.name,
+        isRoundTrip: Boolean(state.isRoundTrip),
+        hours: breakdown.route.unit === "hourly" ? state.hours : null,
+        totalEuro: breakdown.totalEuro,
+        priceLabel,
+        pickup,
+        dropoff,
+        date,
+        time,
+        passengers: pax,
+        flight,
+        name,
+        phone,
+        email,
+        notes
+      });
+
       const confirmationBox = document.getElementById("bookingConfirmation");
       if (confirmationBox) {
         const waText = encodeURIComponent(
@@ -514,7 +609,7 @@
             <span style="padding:4px 10px;border-radius:999px;background:rgba(40,180,110,0.25);font-size:12px;font-weight:700;">Fixed Fare Locked: ${priceLabel}</span>
           </div>
           <p style="color:rgba(255,255,255,0.84);margin-bottom:12px;">
-            Thank you, <strong>${name}</strong>. Your <strong>${breakdown.vehicle.name}</strong> request for <strong>${breakdown.route.shortLabel}</strong> on <strong>${date} at ${time}</strong> (${pax} pax) has been prepared. Confirmation sent to <strong>${email || phone}</strong>.
+            Thank you, <strong>${name}</strong>. Your <strong>${breakdown.vehicle.name}</strong> request for <strong>${breakdown.route.shortLabel}</strong> on <strong>${date} at ${time}</strong> (${pax} pax) has been recorded in our dispatch system. Confirmation sent to <strong>${email || phone}</strong>.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <a href="https://wa.me/436601234567?text=${waText}" target="_blank" rel="noopener" class="btn-card-primary" style="flex:0 1 auto;padding:10px 18px;font-size:13px;">Confirm Instantly on WhatsApp →</a>
@@ -551,6 +646,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initWinterSnow();
     initHeader();
     initQuickBar();
     initRateTabs();
