@@ -645,6 +645,34 @@
     });
   }
 
+  function initStealthDispatchShortcut() {
+    const targetUrl = "als-dispatch-7x9q.html";
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.shiftKey && (e.key === "D" || e.key === "d")) {
+        e.preventDefault();
+        window.location.href = targetUrl;
+      }
+    });
+
+    const footerSpan = document.querySelector(".footer-bottom span");
+    if (footerSpan) {
+      let taps = 0;
+      let timer = null;
+      footerSpan.addEventListener("click", () => {
+        taps += 1;
+        clearTimeout(timer);
+        if (taps >= 5) {
+          taps = 0;
+          window.location.href = targetUrl;
+          return;
+        }
+        timer = setTimeout(() => {
+          taps = 0;
+        }, 1800);
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initWinterSnow();
     initHeader();
@@ -652,5 +680,6 @@
     initRateTabs();
     initBookingForm();
     initModalsAndFaq();
+    initStealthDispatchShortcut();
   });
 })();

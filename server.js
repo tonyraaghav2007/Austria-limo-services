@@ -1,10 +1,23 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const root = __dirname;
 const dataDir = path.join(root, "data");
 const requestsFile = path.join(dataDir, "requests.json");
+
+const SALT = "ALS_WKO_2026_VIENNA";
+const EXPECTED_ID_HASH = Buffer.from(
+  "63ce222ad04a473a400f56e01f47c3398e45b330cc5cf3da1471c615928248c4",
+  "hex"
+);
+const EXPECTED_PW_HASH = Buffer.from(
+  "83e693a63fcb7bcaa34aabd256f23a78eaa096cba42f6b09e90ab8ba57982f65",
+  "hex"
+);
+const SESSION_COOKIE = "als_dispatch_session";
+const activeSessions = new Set();
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -21,6 +34,30 @@ const mimeTypes = {
   ".woff": "font/woff",
   ".woff2": "font/woff2"
 };
+
+function parseCookies(req) {
+  const header = req.headers.cookie || "";
+  const map = {};
+  header.split(";").forEach((part) => {
+    const idx = part.indexOf("=");
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      map[k] = decodeURIComponent(v);
+    }
+  });
+  return map;
+}
+
+function isAuthenticated(req) {
+  const cookies = parseCookies(req);
+  const token = cookies[SESSION_COOKIE];
+  return Boolean(token && activeSessions.has(token));
+}
+
+function hashValue(val) {
+  return crypto.createHash("sha256").update(`${SALT}:${val}`).digest();
+}
 
 function readStoredRequests() {
   try {
@@ -40,8 +77,11 @@ function writeStoredRequests(list) {
   fs.writeFileSync(requestsFile, JSON.stringify(list, null, 2), "utf8");
 }
 
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
+function sendJson(res, statusCode, payload, extraHeaders) {
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8",
+    ...(extraHeaders || {})
+  });
   res.end(JSON.stringify(payload));
 }
 
@@ -65,11 +105,54 @@ function readJsonBody(req, callback) {
   });
 }
 
-function handleApiRequests(req, res, urlObj) {
-  if (req.method === "GET") {
-    return sendJson(res, 200, readStoredRequests());
+function handleAdminAuth(req, res, pathname) {
+  if (pathname === "/api/admin/session" && req.method === "GET") {
+    return sendJson(res, 200, { authenticated: isAuthenticated(req) });
   }
 
+  if (pathname === "/api/admin/login" && req.method === "POST") {
+    return readJsonBody(req, (err, payload) => {
+      if (err || !payload || typeof payload !== "object") {
+        return sendJson(res, 400, { error: "Invalid credentials payload" });
+      }
+      const idHash = hashValue(String(payload.id || "").trim());
+      const pwHash = hashValue(String(payload.password || ""));
+      const idOk = idHash.length === EXPECTED_ID_HASH.length && crypto.timingSafeEqual(idHash, EXPECTED_ID_HASH);
+      const pwOk = pwHash.length === EXPECTED_PW_HASH.length && crypto.timingSafeEqual(pwHash, EXPECTED_PW_HASH);
+
+      if (!idOk || !pwOk) {
+        return sendJson(res, 401, { error: "Unauthorized" });
+      }
+
+      const token = crypto.randomBytes(24).toString("hex");
+      activeSessions.add(token);
+      return sendJson(
+        res,
+        200,
+        { ok: true },
+        { "Set-Cookie": `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/` }
+      );
+    });
+  }
+
+  if (pathname === "/api/admin/logout" && req.method === "POST") {
+    const cookies = parseCookies(req);
+    if (cookies[SESSION_COOKIE]) {
+      activeSessions.delete(cookies[SESSION_COOKIE]);
+    }
+    return sendJson(
+      res,
+      200,
+      { ok: true },
+      { "Set-Cookie": `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` }
+    );
+  }
+
+  res.writeHead(405, { "Content-Type": "text/plain" });
+  res.end("Method Not Allowed");
+}
+
+function handleApiRequests(req, res, urlObj) {
   if (req.method === "POST") {
     return readJsonBody(req, (err, payload) => {
       if (err || !payload || typeof payload !== "object") {
@@ -87,6 +170,14 @@ function handleApiRequests(req, res, urlObj) {
       writeStoredRequests(filtered);
       return sendJson(res, 201, record);
     });
+  }
+
+  if (!isAuthenticated(req)) {
+    return sendJson(res, 401, { error: "Authentication required" });
+  }
+
+  if (req.method === "GET") {
+    return sendJson(res, 200, readStoredRequests());
   }
 
   if (req.method === "PATCH") {
@@ -123,6 +214,10 @@ function handleApiRequests(req, res, urlObj) {
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url || "/", "http://127.0.0.1");
+
+  if (urlObj.pathname.startsWith("/api/admin/")) {
+    return handleAdminAuth(req, res, urlObj.pathname);
+  }
 
   if (urlObj.pathname === "/api/requests") {
     return handleApiRequests(req, res, urlObj);

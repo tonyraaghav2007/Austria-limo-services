@@ -1,15 +1,48 @@
 /**
- * Austria Limo Service - Admin Dispatch Console
+ * Austria Limo Service - Dispatch Console
  */
 (function () {
-  const ADMIN_ID = "admin";
-  const ADMIN_PASSWORD = "ALS2026";
-  const SESSION_KEY = "als_admin_auth";
+  const SALT = "ALS_WKO_2026_VIENNA";
+  const ID_HASH = "63ce222ad04a473a400f56e01f47c3398e45b330cc5cf3da1471c615928248c4";
+  const PW_HASH = "83e693a63fcb7bcaa34aabd256f23a78eaa096cba42f6b09e90ab8ba57982f65";
+  const SESSION_KEY = "als_dispatch_auth";
   const STORAGE_KEY = "als_tour_requests";
 
   let requests = [];
   let statusFilter = "all";
   let searchQuery = "";
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function verifyCredentials(id, password) {
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, password })
+      });
+      if (res.ok) return { ok: true, mode: "server" };
+      if (res.status === 401) return { ok: false, mode: "server" };
+    } catch (_) {
+      // Fall back to hashed static verification when no backend server is present
+    }
+
+    if (window.crypto && window.crypto.subtle) {
+      const [hId, hPw] = await Promise.all([
+        sha256Hex(`${SALT}:${id}`),
+        sha256Hex(`${SALT}:${password}`)
+      ]);
+      return { ok: hId === ID_HASH && hPw === PW_HASH, mode: "static" };
+    }
+
+    return { ok: false, mode: "static" };
+  }
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -32,9 +65,7 @@
   function writeLocalRequests(list) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch (_) {
-      // Ignore storage errors
-    }
+    } catch (_) {}
   }
 
   function mergeRequests(serverList, localList) {
@@ -54,13 +85,16 @@
     let serverList = [];
     try {
       const res = await fetch("/api/requests", { cache: "no-store" });
+      if (res.status === 401) {
+        sessionStorage.removeItem(SESSION_KEY);
+        showLogin();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json)) serverList = json;
       }
-    } catch (_) {
-      // Static mode fallback uses localStorage
-    }
+    } catch (_) {}
     requests = mergeRequests(serverList, localList);
     renderDashboard();
   }
@@ -334,7 +368,7 @@
     if (dashSec) dashSec.style.display = "none";
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     const loginForm = document.getElementById("adminLoginForm");
     const loginError = document.getElementById("adminLoginError");
     const idInput = document.getElementById("adminIdInput");
@@ -349,17 +383,31 @@
       });
     }
 
-    if (sessionStorage.getItem(SESSION_KEY) === "authenticated") {
+    let hasServerSession = false;
+    try {
+      const sessRes = await fetch("/api/admin/session", { cache: "no-store" });
+      if (sessRes.ok) {
+        const sessJson = await sessRes.json();
+        hasServerSession = Boolean(sessJson && sessJson.authenticated);
+      } else if (sessionStorage.getItem(SESSION_KEY) === "authenticated") {
+        hasServerSession = true;
+      }
+    } catch (_) {
+      hasServerSession = sessionStorage.getItem(SESSION_KEY) === "authenticated";
+    }
+
+    if (hasServerSession) {
       showDashboard();
     }
 
     if (loginForm) {
-      loginForm.addEventListener("submit", (e) => {
+      loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const enteredId = (idInput?.value || "").trim();
         const enteredPass = passInput?.value || "";
+        const result = await verifyCredentials(enteredId, enteredPass);
 
-        if (enteredId === ADMIN_ID && enteredPass === ADMIN_PASSWORD) {
+        if (result.ok) {
           sessionStorage.setItem(SESSION_KEY, "authenticated");
           if (loginError) loginError.classList.remove("visible");
           showDashboard();
@@ -371,8 +419,11 @@
 
     const logoutBtn = document.getElementById("adminLogoutBtn");
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
+      logoutBtn.addEventListener("click", async () => {
         sessionStorage.removeItem(SESSION_KEY);
+        try {
+          await fetch("/api/admin/logout", { method: "POST" });
+        } catch (_) {}
         if (passInput) passInput.value = "";
         showLogin();
       });

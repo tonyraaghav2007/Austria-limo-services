@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal | Austria Limo Service</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dispatch Console | Austria Limo Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
@@ -52,31 +53,31 @@
   <main class="admin-shell">
     <div class="container">
       <!-- Login Gate -->
-      <section id="adminLoginSection" class="admin-login-wrap" aria-label="Admin Sign In">
+      <section id="adminLoginSection" class="admin-login-wrap" aria-label="Dispatch Sign In">
         <div class="admin-login-header">
-          <p class="section-eyebrow" style="margin-bottom:8px;">DISPATCH CONSOLE</p>
-          <h1>Admin Portal</h1>
-          <p>Sign in with your Admin ID and password to review tour &amp; transfer requests.</p>
+          <p class="section-eyebrow" style="margin-bottom:8px;">RESTRICTED ACCESS</p>
+          <h1>Dispatch Console</h1>
+          <p>Sign in with your authorized credentials to view incoming tour requests.</p>
         </div>
 
-        <div id="adminLoginError" class="admin-error" role="alert">Invalid Admin ID or password. Please try again.</div>
+        <div id="adminLoginError" class="admin-error" role="alert">Invalid credentials. Please try again.</div>
 
         <form id="adminLoginForm" autocomplete="off">
           <div class="form-group">
-            <label class="form-label" for="adminIdInput">Admin ID</label>
-            <input id="adminIdInput" type="text" class="form-control" placeholder="Enter Admin ID" required />
+            <label class="form-label" for="adminIdInput">Operator ID</label>
+            <input id="adminIdInput" type="text" class="form-control" placeholder="Enter Operator ID" required />
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="adminPassInput">Password</label>
+            <label class="form-label" for="adminPassInput">Passcode</label>
             <div style="position:relative;">
-              <input id="adminPassInput" type="password" class="form-control" placeholder="Enter password" style="padding-right:68px;" required />
+              <input id="adminPassInput" type="password" class="form-control" placeholder="Enter passcode" style="padding-right:68px;" required />
               <button type="button" id="togglePassBtn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;">Show</button>
             </div>
           </div>
 
           <button type="submit" class="btn-hero-primary" style="width:100%;justify-content:center;margin-top:8px;">
-            Unlock Dispatch Console →
+            Unlock Console →
           </button>
         </form>
       </section>
