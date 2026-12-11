@@ -197,6 +197,13 @@ textarea {
   flex-shrink: 0;
 }
 
+.brand-logo-img {
+  height: 42px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+}
+
 .brand-flag-svg {
   width: 36px;
   height: 24px;
@@ -2173,6 +2180,10 @@ textarea {
 
   .brand-logo {
     gap: 8px;
+  }
+
+  .brand-logo-img {
+    height: 32px;
   }
 
   .brand-flag-svg {
