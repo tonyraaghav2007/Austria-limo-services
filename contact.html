@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
@@ -44,7 +45,7 @@
     <div class="container">
       <div class="page-breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Contact &amp; Reservation</span></div>
       <h1>Book Your Ride &amp; <em>24/7 Dispatch</em></h1>
-      <p>Choose your route and Mercedes-Benz class below to view your exact fixed Euro rate and lock in your reservation immediately.</p>
+      <p>Choose your route and Mercedes-Benz class below to view your exact fixed Euro rate and lock in your reservation immediately—or <a href="#custom-map" style="color:var(--gold-400);text-decoration:underline;text-underline-offset:3px;">pick custom locations on the €2/km map ↓</a>.</p>
     </div>
   </section>
 
@@ -198,6 +199,90 @@
     </div>
   </section>
 
+  <section class="section section-alt" id="custom-map">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <p class="section-eyebrow">BESPOKE POINT-TO-POINT ROUTE</p>
+          <h2 class="section-title">Custom Location Map <em>(€2 / km)</em></h2>
+          <p class="section-desc">Search addresses or click directly on the map to place Pickup &amp; Drop-off pins for an instant €2/km driving quote.</p>
+        </div>
+        <div class="rate-note-pill">✓ €2 per km · Same fixed rate for E-Class, V-Class &amp; S-Class</div>
+      </div>
+
+      <div class="custom-map-layout">
+        <div class="custom-map-panel">
+          <div class="map-mode-bar" role="group" aria-label="Map pin placement mode">
+            <button type="button" class="map-mode-btn active" id="mapModePickup" data-pin-mode="pickup">
+              <span class="pin-dot pin-pickup"></span> Set Pickup Pin
+            </button>
+            <button type="button" class="map-mode-btn" id="mapModeDropoff" data-pin-mode="dropoff">
+              <span class="pin-dot pin-dropoff"></span> Set Drop-off Pin
+            </button>
+            <button type="button" class="map-action-btn" id="mapSwapBtn" title="Swap Pickup and Drop-off">⇄</button>
+            <button type="button" class="map-action-btn" id="mapClearBtn" title="Reset Map">Clear</button>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" for="mapPickupInput">Pickup Location (Search or click map)</label>
+            <div class="map-search-row">
+              <input id="mapPickupInput" type="text" class="form-control" placeholder="e.g. Vienna Airport, Hofburg, Graz..." autocomplete="off" />
+              <button type="button" class="btn-outline map-find-btn" id="mapFindPickupBtn">Find</button>
+            </div>
+            <div class="map-suggestions" id="mapPickupSuggestions"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label" for="mapDropoffInput">Drop-off Location (Search or click map)</label>
+            <div class="map-search-row">
+              <input id="mapDropoffInput" type="text" class="form-control" placeholder="e.g. Zell am See, Kitzbühel, Melk..." autocomplete="off" />
+              <button type="button" class="btn-outline map-find-btn" id="mapFindDropoffBtn">Find</button>
+            </div>
+            <div class="map-suggestions" id="mapDropoffSuggestions"></div>
+          </div>
+
+          <div class="map-presets-wrap">
+            <span class="map-presets-label">Quick Pins:</span>
+            <div class="map-preset-chips">
+              <button type="button" class="map-chip" data-lat="48.1103" data-lng="16.5697" data-label="Vienna International Airport (VIE)">VIE Airport</button>
+              <button type="button" class="map-chip" data-lat="48.2082" data-lng="16.3738" data-label="Vienna City Center (Stephansplatz)">Vienna Center</button>
+              <button type="button" class="map-chip" data-lat="47.5622" data-lng="13.6493" data-label="Hallstatt, Austria">Hallstatt</button>
+              <button type="button" class="map-chip" data-lat="47.8095" data-lng="13.0550" data-label="Salzburg, Austria">Salzburg</button>
+              <button type="button" class="map-chip" data-lat="47.0707" data-lng="15.4395" data-label="Graz, Austria">Graz</button>
+              <button type="button" class="map-chip" data-lat="47.2692" data-lng="11.4041" data-label="Innsbruck, Austria">Innsbruck</button>
+            </div>
+          </div>
+
+          <div class="map-quote-card" id="mapQuoteCard">
+            <div class="map-quote-stats">
+              <div>
+                <span class="map-stat-label">Distance</span>
+                <strong class="map-stat-val" id="mapDistanceVal">— km</strong>
+              </div>
+              <div>
+                <span class="map-stat-label">Est. Drive</span>
+                <strong class="map-stat-val" id="mapDurationVal">—</strong>
+              </div>
+              <div>
+                <span class="map-stat-label">Quoted Fare (€2/km)</span>
+                <strong class="map-stat-price" id="mapPriceVal">€0</strong>
+              </div>
+            </div>
+            <p class="map-quote-note" id="mapStatusNote">Click anywhere on the map or search two locations to calculate your €2/km fare.</p>
+            <button type="button" class="btn-hero-primary" id="mapBookRouteBtn" style="width:100%;justify-content:center;" disabled>
+              Book This Custom Route →
+            </button>
+          </div>
+        </div>
+
+        <div class="custom-map-canvas-wrap">
+          <div id="customRouteMap" class="custom-route-map" aria-label="Interactive Austria and Central Europe route map"></div>
+          <div class="map-hint-pill" id="mapHintPill">Click map to place Pickup pin · Drag markers anytime to adjust</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom" style="padding-top:0;">
@@ -213,7 +298,9 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="assets/js/pricing-data.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/custom-map.js"></script>
 </body>
 </html>

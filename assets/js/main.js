@@ -490,12 +490,51 @@
     const routeSelect = document.getElementById("bookRoute");
     if (!form || !routeSelect || !DATA) return;
 
-    routeSelect.innerHTML = DATA.routes
-      .map((r) => {
-        const suffix = r.unit === "hourly" ? "/hr" : "";
-        return `<option value="${r.id}">${r.label} — ${formatEuro(getRoutePrice(r))}${suffix}</option>`;
-      })
-      .join("");
+    function renderRouteOptions() {
+      routeSelect.innerHTML = DATA.routes
+        .map((r) => {
+          const suffix = r.unit === "hourly" ? "/hr" : "";
+          return `<option value="${r.id}">${r.label} — ${formatEuro(getRoutePrice(r))}${suffix}</option>`;
+        })
+        .join("");
+    }
+
+    renderRouteOptions();
+
+    window.ALS_APPLY_CUSTOM_ROUTE = function ({ pickup, dropoff, distanceKm, durationText, priceEuro }) {
+      const kmStr = `${Number(distanceKm).toFixed(1)} km`;
+      const customRoute = {
+        id: "custom-map-route",
+        label: `Custom Map Route (${kmStr} @ €2/km)`,
+        shortLabel: `Custom Route (${kmStr})`,
+        pickupDefault: pickup,
+        dropoffDefault: dropoff,
+        category: "custom",
+        distance: kmStr,
+        duration: durationText || "Custom Drive",
+        unit: "fixed",
+        price: priceEuro,
+        prices: { "e-class": priceEuro, "v-class": priceEuro, "s-class": priceEuro }
+      };
+
+      const existingIdx = DATA.routes.findIndex((r) => r.id === "custom-map-route");
+      if (existingIdx >= 0) {
+        DATA.routes[existingIdx] = customRoute;
+      } else {
+        DATA.routes.unshift(customRoute);
+      }
+
+      renderRouteOptions();
+      applySelectionToForm("custom-map-route", state.selectedVehicleId, {
+        pickupCustom: pickup,
+        dropoffCustom: dropoff
+      });
+
+      const bookingSection = document.getElementById("booking");
+      if (bookingSection) {
+        bookingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
 
     const dateEl = document.getElementById("bookDate");
     if (dateEl && !dateEl.value) {
