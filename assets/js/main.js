@@ -32,7 +32,7 @@
     return null;
   }
 
-  function saveTourRequest(record) {
+  async function saveTourRequest(record) {
     try {
       const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       const list = Array.isArray(existing) ? existing : [];
@@ -43,12 +43,19 @@
     }
 
     if (typeof fetch === "function") {
-      fetch("/api/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(record)
-      }).catch(() => {});
+      try {
+        const res = await fetch("/api/requests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify(record)
+        });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
     }
+    return false;
   }
 
   /* --------------------------------------------------------------------------
@@ -547,76 +554,99 @@
       date: urlDate
     });
 
-    form.addEventListener("submit", (e) => {
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const breakdown = calculatePriceBreakdown();
-      const name = (document.getElementById("bookName")?.value || "Valued Guest").trim();
-      const email = (document.getElementById("bookEmail")?.value || "").trim();
-      const phone = (document.getElementById("bookPhone")?.value || "").trim();
-      const date = document.getElementById("bookDate")?.value || "";
-      const time = document.getElementById("bookTime")?.value || "10:00";
-      const pax = document.getElementById("bookPassengers")?.value || "2";
-      const flight = (document.getElementById("bookFlight")?.value || "").trim();
-      const notes = (document.getElementById("bookNotes")?.value || "").trim();
-      const pickup = (document.getElementById("bookPickup")?.value || breakdown.route.pickupDefault).trim();
-      const dropoff = (document.getElementById("bookDropoff")?.value || breakdown.route.dropoffDefault).trim();
-      const refCode = "ALS-" + Math.floor(100000 + Math.random() * 900000);
+      const submitBtn = form.querySelector("button[type='submit']");
+      const origBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Confirming Reservation...";
+      }
 
-      const priceLabel = breakdown.isOnRequest ? "Custom VIP Quote" : formatEuro(breakdown.totalEuro);
+      try {
+        const breakdown = calculatePriceBreakdown();
+        const name = (document.getElementById("bookName")?.value || "Valued Guest").trim();
+        const email = (document.getElementById("bookEmail")?.value || "").trim();
+        const phone = (document.getElementById("bookPhone")?.value || "").trim();
+        const date = document.getElementById("bookDate")?.value || "";
+        const time = document.getElementById("bookTime")?.value || "10:00";
+        const pax = document.getElementById("bookPassengers")?.value || "2";
+        const flight = (document.getElementById("bookFlight")?.value || "").trim();
+        const notes = (document.getElementById("bookNotes")?.value || "").trim();
+        const pickup = (document.getElementById("bookPickup")?.value || breakdown.route.pickupDefault).trim();
+        const dropoff = (document.getElementById("bookDropoff")?.value || breakdown.route.dropoffDefault).trim();
+        const refCode = "ALS-" + Math.floor(100000 + Math.random() * 900000);
 
-      saveTourRequest({
-        id: refCode,
-        createdAt: new Date().toISOString(),
-        status: "Pending",
-        routeId: breakdown.route.id,
-        routeLabel: breakdown.route.label,
-        routeShort: breakdown.route.shortLabel,
-        vehicleId: breakdown.vehicle.id,
-        vehicleName: breakdown.vehicle.name,
-        isRoundTrip: Boolean(state.isRoundTrip),
-        hours: breakdown.route.unit === "hourly" ? state.hours : null,
-        totalEuro: breakdown.totalEuro,
-        priceLabel,
-        pickup,
-        dropoff,
-        date,
-        time,
-        passengers: pax,
-        flight,
-        name,
-        phone,
-        email,
-        notes
-      });
+        const priceLabel = breakdown.isOnRequest ? "Custom VIP Quote" : formatEuro(breakdown.totalEuro);
 
-      const confirmationBox = document.getElementById("bookingConfirmation");
-      if (confirmationBox) {
-        const waText = encodeURIComponent(
-          `Hello Austria Limo Service! I would like to confirm booking ${refCode}:\n` +
-            `• Route: ${breakdown.route.label}${state.isRoundTrip ? " (Round-Trip)" : ""}\n` +
-            `• Vehicle: ${breakdown.vehicle.name}\n` +
-            `• Quoted Fare: ${priceLabel}\n` +
-            `• Date & Time: ${date} at ${time}\n` +
-            `• Pickup: ${pickup}\n` +
-            `• Drop-off: ${dropoff}\n` +
-            `• Passengers: ${pax}${flight ? `\n• Flight: ${flight}` : ""}\n` +
-            `• Name: ${name} (${phone})`
-        );
+        await saveTourRequest({
+          id: refCode,
+          createdAt: new Date().toISOString(),
+          status: "Pending",
+          routeId: breakdown.route.id,
+          routeLabel: breakdown.route.label,
+          routeShort: breakdown.route.shortLabel,
+          vehicleId: breakdown.vehicle.id,
+          vehicleName: breakdown.vehicle.name,
+          isRoundTrip: Boolean(state.isRoundTrip),
+          hours: breakdown.route.unit === "hourly" ? state.hours : null,
+          totalEuro: breakdown.totalEuro,
+          priceLabel,
+          pickup,
+          dropoff,
+          date,
+          time,
+          passengers: pax,
+          flight,
+          name,
+          phone,
+          email,
+          notes
+        });
 
-        confirmationBox.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:16px;color:#fff;">Reservation Request Received — ${refCode}</strong>
-            <span style="padding:4px 10px;border-radius:999px;background:rgba(40,180,110,0.25);font-size:12px;font-weight:700;">Fixed Fare Locked: ${priceLabel}</span>
-          </div>
-          <p style="color:rgba(255,255,255,0.84);margin-bottom:12px;">
-            Thank you, <strong>${name}</strong>. Your <strong>${breakdown.vehicle.name}</strong> request for <strong>${breakdown.route.shortLabel}</strong> on <strong>${date} at ${time}</strong> (${pax} pax) has been recorded in our dispatch system. Confirmation sent to <strong>${email || phone}</strong>.
-          </p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="https://wa.me/436601234567?text=${waText}" target="_blank" rel="noopener" class="btn-card-primary" style="flex:0 1 auto;padding:10px 18px;font-size:13px;">Confirm Instantly on WhatsApp →</a>
-          </div>
-        `;
-        confirmationBox.classList.add("visible");
-        confirmationBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const confirmationBox = document.getElementById("bookingConfirmation");
+        if (confirmationBox) {
+          const waText = encodeURIComponent(
+            `Hello Austria Limo Service! I would like to confirm booking ${refCode}:\n` +
+              `• Route: ${breakdown.route.label}${state.isRoundTrip ? " (Round-Trip)" : ""}\n` +
+              `• Vehicle: ${breakdown.vehicle.name}\n` +
+              `• Quoted Fare: ${priceLabel}\n` +
+              `• Date & Time: ${date} at ${time}\n` +
+              `• Pickup: ${pickup}\n` +
+              `• Drop-off: ${dropoff}\n` +
+              `• Passengers: ${pax}${flight ? `\n• Flight: ${flight}` : ""}\n` +
+              `• Name: ${name} (${phone})`
+          );
+
+          confirmationBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:16px;color:#fff;">Reservation Request Received — ${escapeHtml(refCode)}</strong>
+              <span style="padding:4px 10px;border-radius:999px;background:rgba(40,180,110,0.25);font-size:12px;font-weight:700;">Fixed Fare Locked: ${escapeHtml(priceLabel)}</span>
+            </div>
+            <p style="color:rgba(255,255,255,0.84);margin-bottom:12px;">
+              Thank you, <strong>${escapeHtml(name)}</strong>. Your <strong>${escapeHtml(breakdown.vehicle.name)}</strong> request for <strong>${escapeHtml(breakdown.route.shortLabel)}</strong> on <strong>${escapeHtml(date)} at ${escapeHtml(time)}</strong> (${escapeHtml(pax)} pax) has been recorded in our dispatch system. Confirmation sent to <strong>${escapeHtml(email || phone)}</strong>.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://wa.me/436601234567?text=${waText}" target="_blank" rel="noopener" class="btn-card-primary" style="flex:0 1 auto;padding:10px 18px;font-size:13px;">Confirm Instantly on WhatsApp →</a>
+            </div>
+          `;
+          confirmationBox.classList.add("visible");
+          confirmationBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText;
+        }
       }
     });
   }
