@@ -2779,6 +2779,10 @@ textarea {
 }
 
 /* Dark Leaflet UI overrides */
+.custom-route-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(75%);
+}
+
 .custom-route-map .leaflet-control-zoom a {
   background: rgba(18, 14, 18, 0.9);
   color: #ffffff;
