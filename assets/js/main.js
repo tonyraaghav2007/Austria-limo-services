@@ -62,7 +62,7 @@
      Header Scroll & Mobile Menu
      -------------------------------------------------------------------------- */
   function initHeader() {
-    const header = document.getElementById("siteHeader");
+    const header = document.getElementById("siteHeader") || document.querySelector(".site-header");
     if (header) {
       const onScroll = () => {
         header.classList.toggle("scrolled", window.scrollY > 36);
